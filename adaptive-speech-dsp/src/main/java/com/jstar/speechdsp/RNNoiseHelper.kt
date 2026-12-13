@@ -29,7 +29,13 @@ class RNNoiseHelper {
     fun reset() {
         buffer.clear()
         release() // Clean up old state if we are restarting
-        rnnoiseState = SpeechDspNative.createRnNoiseState()
+        // Never call into the .so unless it actually loaded: a consumer running on an ABI we do not
+        // ship must degrade to the un-denoised frame instead of throwing UnsatisfiedLinkError.
+        rnnoiseState = if (SpeechDspNative.isAvailable()) {
+            runCatching { SpeechDspNative.createRnNoiseState() }.getOrDefault(0L)
+        } else {
+            0L
+        }
     }
 
     @Synchronized

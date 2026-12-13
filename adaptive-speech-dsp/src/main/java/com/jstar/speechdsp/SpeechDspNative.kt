@@ -11,6 +11,11 @@ internal object SpeechDspNative {
     @Volatile
     private var loaded: Boolean? = null
 
+    // Runs before any `external` call can be reached: the object initialiser loads the .so once.
+    init {
+        isAvailable()
+    }
+
     fun isAvailable(): Boolean {
         loaded?.let { return it }
         val ok = runCatching { System.loadLibrary("dsp_rnnoise") }.isSuccess
